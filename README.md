@@ -14,6 +14,9 @@ capitolo dedicato all'analisi tecnica dei messaggi.
 
 ```text
 .
+├── logging/
+│   ├── csv.py     # logging periodico dello stato decodificato da readsb
+│   └── raw.py     # logging dei frame Mode-S/ADS-B raw
 ├── analyses/
 │   ├── 1.py       # baseline statistica del dataset
 │   ├── 2.py       # rilevamento offline delle anomalie
@@ -41,6 +44,41 @@ Nel lavoro di tesi il dataset comprende 6.376.422 osservazioni decodificate e
 113.287.323 frame grezzi. Gli script non richiedono che questi numeri siano
 identici: assumono però la stessa struttura dei file prodotti dalla pipeline di
 acquisizione descritta nell'elaborato.
+
+## Acquisizione dei log
+
+La cartella `logging/` contiene i due script usati per registrare i dati
+ricevuti da `readsb` durante la fase di acquisizione.
+
+### Log dei frame raw
+
+```bash
+python logging/raw.py
+```
+
+Lo script si collega al socket TCP Beast/AVR di `readsb` su `localhost:30002` e
+salva i frame Mode-S/ADS-B nel formato raw, aggiungendo un timestamp UTC per
+ogni messaggio valido. L'output predefinito è:
+
+```text
+/home/console/analysis/raw_messages.txt
+```
+
+### Log CSV dei dati decodificati
+
+```bash
+python logging/csv.py
+```
+
+Lo script legge periodicamente `/run/readsb/aircraft.json`, filtra gli aeromobili
+osservati negli ultimi 15 secondi e accoda le osservazioni decodificate a:
+
+```text
+/home/console/analysis/adsb_log.csv
+```
+
+Il CSV include timestamp, identificativo ICAO, posizione, quota, velocità,
+rotta, ratei, informazioni del transponder e metadati di qualità del segnale.
 
 ## Pipeline di analisi
 
