@@ -22,6 +22,10 @@ capitolo dedicato all'analisi tecnica dei messaggi.
 │   ├── 2.py       # rilevamento offline delle anomalie
 │   ├── 3a.py      # generazione delle figure statistiche
 │   └── 3b.py      # generazione delle mappe interattive
+├── detector/
+│   └── detector.py # rilevamento live/batch di anomalie ADS-B
+├── injector/
+│   └── injector.py # generazione di messaggi ADS-B sintetici per test
 ├── output/        # risultati prodotti dagli script
 ├── adsb_log.csv   # dataset decodificato, non versionato
 └── raw_log.txt    # log raw Mode-S/ADS-B, non versionato
@@ -147,6 +151,62 @@ Produce due mappe HTML interattive:
 
 Il campionamento è intenzionale: riduce la dimensione dei file HTML senza
 alterare la lettura complessiva dell'area osservata.
+
+## Rilevamento e iniezione sperimentale
+
+Le cartelle `detector/` e `injector/` contengono gli script usati per testare
+il rilevamento in un flusso operativo, oltre all'analisi offline del dataset.
+
+### Detector
+
+```bash
+python detector/detector.py
+```
+
+Lo script monitora il file `aircraft.json` prodotto da `readsb`, per impostazione
+predefinita:
+
+```text
+/run/readsb/aircraft.json
+```
+
+Applica soglie cinematiche derivate dalla baseline sperimentale e segnala
+anomalie relative a velocità, quota, rateo verticale, rollio, accelerazione,
+salti geografici e posizione statica. Gli alert possono essere salvati in CSV:
+
+```bash
+python detector/detector.py --log alerts.csv
+```
+
+Per analizzare un singolo snapshot JSON e terminare:
+
+```bash
+python detector/detector.py --batch --input snapshot.json --log alerts.csv
+```
+
+### Injector
+
+```bash
+python injector/injector.py
+```
+
+Lo script genera una sequenza minima di messaggi Mode-S/ADS-B sintetici
+coerenti: identificazione, squawk, posizione pari/dispari e velocità. I frame
+vengono inviati a un socket raw compatibile con una pipeline `readsb`/`dump1090`
+in ambiente controllato. Per impostazione predefinita usa:
+
+```text
+127.0.0.1:30001
+```
+
+Host, porta, intervallo e numero di cicli sono configurabili:
+
+```bash
+python injector/injector.py --host 127.0.0.1 --port 30001 --interval 1 --loops 10
+```
+
+L'injector è pensato solo per test locali e riproducibili della pipeline di
+rilevamento, non come encoder Mode-S completo.
 
 ## Requisiti
 
