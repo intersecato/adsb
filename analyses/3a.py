@@ -127,6 +127,39 @@ def plot_percentile_lines(
         )
 
 
+def plot_horizontal_boxplot(
+    ax: plt.Axes,
+    series: pd.Series,
+    xlabel: str,
+    title: str,
+    threshold: float | None = None,
+    threshold_label: str | None = None,
+) -> None:
+    ax.boxplot(
+        series,
+        vert=False,
+        widths=0.45,
+        whis=(5, 95),
+        showfliers=False,
+        patch_artist=True,
+        boxprops={"facecolor": COLOR_MAIN, "edgecolor": COLOR_MAIN, "alpha": 0.75},
+        medianprops={"color": "white", "linewidth": 1.6},
+        whiskerprops={"color": COLOR_GRAY, "linewidth": 1.2},
+        capprops={"color": COLOR_GRAY, "linewidth": 1.2},
+    )
+    if threshold is not None:
+        ax.axvline(
+            threshold,
+            color=COLOR_ANOM,
+            linewidth=1.5,
+            label=threshold_label or f"Soglia {threshold:g}",
+        )
+        ax.legend()
+    ax.set_xlabel(xlabel)
+    ax.set_yticks([])
+    ax.set_title(title)
+
+
 def plot_altitude_speed(df: pd.DataFrame) -> None:
     print("Grafico 1: Altitudine + velocità al suolo")
     altitude = df["alt_baro"].dropna()
@@ -135,9 +168,14 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
     ground_speed = df["gs"].dropna()
     ground_speed = ground_speed[(ground_speed > 0) & (ground_speed < 700)]
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4))
+    fig, axes = plt.subplots(
+        2,
+        2,
+        figsize=(13, 6),
+        gridspec_kw={"height_ratios": [3, 1]},
+    )
 
-    axes[0].hist(
+    axes[0, 0].hist(
         altitude,
         bins=80,
         color=COLOR_MAIN,
@@ -145,16 +183,16 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
         linewidth=0.3,
         alpha=0.85,
     )
-    plot_percentile_lines(axes[0], altitude, [5, 50, 95], "ft")
-    axes[0].set_xlabel("Altitudine barometrica (ft)")
-    axes[0].xaxis.set_major_formatter(ITA_FORMATTER)
-    axes[0].xaxis.set_major_locator(mticker.MultipleLocator(10_000))
-    axes[0].set_ylabel("Numero di messaggi")
-    axes[0].yaxis.set_major_formatter(ITA_FORMATTER)
-    axes[0].set_title("Altitudine barometrica")
-    axes[0].legend()
+    plot_percentile_lines(axes[0, 0], altitude, [5, 50, 95], "ft")
+    axes[0, 0].set_xlabel("Altitudine barometrica (ft)")
+    axes[0, 0].xaxis.set_major_formatter(ITA_FORMATTER)
+    axes[0, 0].xaxis.set_major_locator(mticker.MultipleLocator(10_000))
+    axes[0, 0].set_ylabel("Numero di messaggi")
+    axes[0, 0].yaxis.set_major_formatter(ITA_FORMATTER)
+    axes[0, 0].set_title("Altitudine barometrica")
+    axes[0, 0].legend()
 
-    axes[1].hist(
+    axes[0, 1].hist(
         ground_speed,
         bins=80,
         color=COLOR_MAIN,
@@ -162,13 +200,29 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
         linewidth=0.3,
         alpha=0.85,
     )
-    plot_percentile_lines(axes[1], ground_speed, [5, 50, 95], "kt")
-    axes[1].set_xlabel("Velocità al suolo (kt)")
-    axes[1].set_ylabel("Numero di messaggi")
-    axes[1].yaxis.set_major_formatter(ITA_FORMATTER)
-    axes[1].xaxis.set_major_locator(mticker.MultipleLocator(100))
-    axes[1].set_title("Velocita' al suolo")
-    axes[1].legend()
+    plot_percentile_lines(axes[0, 1], ground_speed, [5, 50, 95], "kt")
+    axes[0, 1].set_xlabel("Velocità al suolo (kt)")
+    axes[0, 1].set_ylabel("Numero di messaggi")
+    axes[0, 1].yaxis.set_major_formatter(ITA_FORMATTER)
+    axes[0, 1].xaxis.set_major_locator(mticker.MultipleLocator(100))
+    axes[0, 1].set_title("Velocita' al suolo")
+    axes[0, 1].legend()
+
+    plot_horizontal_boxplot(
+        axes[1, 0],
+        altitude,
+        "Altitudine barometrica (ft)",
+        "Box plot",
+    )
+    axes[1, 0].xaxis.set_major_formatter(ITA_FORMATTER)
+    axes[1, 0].xaxis.set_major_locator(mticker.MultipleLocator(10_000))
+    plot_horizontal_boxplot(
+        axes[1, 1],
+        ground_speed,
+        "Velocità al suolo (kt)",
+        "Box plot",
+    )
+    axes[1, 1].xaxis.set_major_locator(mticker.MultipleLocator(100))
 
     fig.suptitle("Parametri cinematici di crociera", fontsize=12)
     fig.tight_layout()
