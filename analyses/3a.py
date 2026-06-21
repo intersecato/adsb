@@ -305,7 +305,7 @@ def plot_time_and_flags(df: pd.DataFrame) -> None:
     )
     axes[0].set_xlabel("Ora locale (CEST, UTC+2)")
     axes[0].set_ylabel("Aerei unici")
-    axes[0].set_title("Aerei unici per ora — 18 aprile 2026")
+    axes[0].set_title("Aerei unici per ora")
     axes[0].set_xticks(hourly.index)
     axes[0].yaxis.set_major_formatter(ITA_FORMATTER)
     for bar, value in zip(bars, hourly.values):
