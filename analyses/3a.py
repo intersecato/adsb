@@ -187,6 +187,7 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
     axes[0, 0].set_xlabel("Altitudine barometrica (ft)")
     axes[0, 0].xaxis.set_major_formatter(ITA_FORMATTER)
     axes[0, 0].xaxis.set_major_locator(mticker.MultipleLocator(10_000))
+    axes[0, 0].set_xlim(-500, 50_000)
     axes[0, 0].set_ylabel("Numero di messaggi")
     axes[0, 0].yaxis.set_major_formatter(ITA_FORMATTER)
     axes[0, 0].set_title("Altitudine barometrica")
@@ -205,6 +206,7 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
     axes[0, 1].set_ylabel("Numero di messaggi")
     axes[0, 1].yaxis.set_major_formatter(ITA_FORMATTER)
     axes[0, 1].xaxis.set_major_locator(mticker.MultipleLocator(100))
+    axes[0, 1].set_xlim(0, 600)
     axes[0, 1].set_title("Velocita' al suolo")
     axes[0, 1].legend()
 
@@ -216,6 +218,7 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
     )
     axes[1, 0].xaxis.set_major_formatter(ITA_FORMATTER)
     axes[1, 0].xaxis.set_major_locator(mticker.MultipleLocator(10_000))
+    axes[1, 0].set_xlim(-500, 50_000)
     plot_horizontal_boxplot(
         axes[1, 1],
         ground_speed,
@@ -223,6 +226,7 @@ def plot_altitude_speed(df: pd.DataFrame) -> None:
         "Box plot",
     )
     axes[1, 1].xaxis.set_major_locator(mticker.MultipleLocator(100))
+    axes[1, 1].set_xlim(0, 600)
 
     fig.suptitle("Parametri cinematici di crociera", fontsize=12)
     fig.tight_layout()
